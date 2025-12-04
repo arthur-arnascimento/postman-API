@@ -1,0 +1,774 @@
+{
+	"info": {
+		"_postman_id": "688b1101-8fc8-4c1b-b1d4-4b0697583d2a",
+		"name": "ServeRest",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "30942278",
+		"_collection_link": "https://teste3-1688.postman.co/workspace/Portfolio~30730047-d798-4119-b0d8-1fe8ed410eb9/collection/30942278-688b1101-8fc8-4c1b-b1d4-4b0697583d2a?action=share&source=collection_link&creator=30942278"
+	},
+	"item": [
+		{
+			"name": "Login",
+			"item": [
+				{
+					"name": "Realizar login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const responseBody = pm.response.json();\r",
+									"const requestBody = pm.request.body.raw;\r",
+									"const requestData = JSON.parse(requestBody);\r",
+									"\r",
+									"pm.test(\"O Body foi enviado corretamente\", () => {\r",
+									"    if (requestBody) {\r",
+									"        pm.expect(requestData).to.have.property(\"email\", requestData.email).to.be.a(\"string\", \"Falhou ao validar o email\");\r",
+									"        pm.expect(requestData).to.have.property(\"password\", requestData.password).to.be.a(\"string\", \"Falhou ao validar a senha\");\r",
+									"    };\r",
+									"});\r",
+									"\r",
+									"pm.test(\"O código de status é 200\", () => {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Validação de retorno por status code\", () => {\r",
+									"    if (pm.response.code === 400) {\r",
+									"        pm.expect(responseBody.message).to.be.oneOf([\r",
+									"            \"email é obrigatório\",\r",
+									"            \"password é obrigatório\"\r",
+									"        ]);\r",
+									"    };\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Performance - Tempo de resposta é inferior a 500ms\", () => {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(500);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Performance - Tempo de resposta é inferior a 1000ms\", () => {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(1000);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"O corpo da resposta não deve estar vazio\", () => {\r",
+									"    pm.expect(responseBody).to.not.be.empty;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Validar se o Content-type é Json\", () => {\r",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('json');\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Validar parametros da resposta\", () => {\r",
+									"    if (responseBody.email) {\r",
+									"        pm.expect(responseBody).to.have.property(\"email\").to.be.a(\"string\");\r",
+									"    };\r",
+									"    if (responseBody.password) {\r",
+									"        pm.expect(responseBody).to.have.property(\"password\").to.be.a(\"string\");\r",
+									"    };\r",
+									"});\r",
+									"\r",
+									"pm.environment.unset(\"userToken\");\r",
+									"pm.environment.set(\"userToken\", responseBody.authorization);"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{userToken}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"email\": \"{{email}}\",\r\n    \"password\": \"{{senha}}\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"login"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Usuarios",
+			"item": [
+				{
+					"name": "Listar usuários cadastrados",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const responseBody = pm.response.json();\r",
+									"\r",
+									"pm.test(\"O código de status é 200\", () => {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Performance - Tempo de resposta é inferior a 500ms\", () => {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(500);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Performance - Tempo de resposta é inferior a 1000ms\", () => {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(1000);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"O corpo da resposta não deve estar vazio\", () => {\r",
+									"    pm.expect(responseBody).to.not.be.empty;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Validar se o Content-type é Json\", () => {\r",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('json');\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Validar parametros da resposta\", () => {\r",
+									"    pm.expect(responseBody).to.have.property(\"quantidade\").to.be.a(\"number\", \"Falhou ao validar 'responseBody.quantidade'\");\r",
+									"\r",
+									"    if (responseBody.usuarios.length > 0) {\r",
+									"        pm.expect(responseBody).to.have.property(\"usuarios\").to.be.an(\"array\", \"Falhou ao validar 'responseBody.usuarios\");\r",
+									"\r",
+									"        responseBody.usuarios.forEach(usuarios => {\r",
+									"            pm.expect(usuarios).to.have.property(\"nome\").to.be.a(\"string\", \"Falhou ao validar 'responseBody.usuarios.nome'\");\r",
+									"            pm.expect(usuarios).to.have.property(\"email\").to.be.a(\"string\", \"Falhou ao validar 'responseBody.usuarios.email'\");\r",
+									"            pm.expect(usuarios).to.have.property(\"password\").to.be.a(\"string\", \"Falhou ao validar 'responseBody.usuarios.password'\");\r",
+									"            pm.expect(usuarios).to.have.property(\"administrador\").to.be.a(\"string\", \"Falhou ao validar 'responseBody.usuarios.administrador'\");\r",
+									"            pm.expect(usuarios).to.have.property(\"_id\").to.be.a(\"string\", \"Falhou ao validar 'responseBody.usuarios._id'\");\r",
+									"        });\r",
+									"    };\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/usuarios",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"usuarios"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Cadastrar usuário",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const responseBody = pm.response.json();\r",
+									"const requestBody = pm.request.body.raw;\r",
+									"const requestData = JSON.parse(requestBody);\r",
+									"\r",
+									"pm.test(\"O Body foi enviado corretamente\", () => {\r",
+									"    if (requestBody) {\r",
+									"        pm.expect(requestData).to.have.property(\"nome\", requestData.nome).to.be.a(\"string\", \"Falhou ao validar o nome\");\r",
+									"        pm.expect(requestData).to.have.property(\"email\", requestData.email).to.be.a(\"string\", \"Falhou ao validar o email\");\r",
+									"        pm.expect(requestData).to.have.property(\"password\", requestData.password).to.be.a(\"string\", \"Falhou ao validar a senha\");\r",
+									"        pm.expect(requestData).to.have.property(\"administrador\", requestData.administrador).to.be.a(\"string\", \"Falhou ao validar a administrador\");\r",
+									"    };\r",
+									"});\r",
+									"\r",
+									"pm.test(\"O código de status é 201\", () => {\r",
+									"    pm.response.to.have.status(201);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Validação de retorno por status code\", () => {\r",
+									"    if (pm.response.code === 201) {\r",
+									"        pm.expect(responseBody.message).to.eql(\"Cadastro realizado com sucesso\");\r",
+									"    }\r",
+									"\r",
+									"    else if (pm.response.code === 400) {\r",
+									"        pm.expect(responseBody.message).to.eql(\"Este email já está sendo usado\");\r",
+									"    }\r",
+									"\r",
+									"    else {\r",
+									"        pm.expect.fail(`Status inesperado: ${pm.response.code}`);\r",
+									"    };\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Performance - Tempo de resposta é inferior a 500ms\", () => {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(500);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Performance - Tempo de resposta é inferior a 1000ms\", () => {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(1000);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"O corpo da resposta não deve estar vazio\", () => {\r",
+									"    pm.expect(responseBody).to.not.be.empty;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Validar se o Content-type é Json\", () => {\r",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('json');\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Validar parametros da resposta\", () => {\r",
+									"    pm.expect(responseBody).to.have.property(\"message\").to.be.a(\"string\", \"Falhou ao validar 'responseBody.message'\");\r",
+									"\r",
+									"    if (responseBody._id) {\r",
+									"        pm.expect(responseBody).to.have.property(\"_id\").to.be.a(\"string\", \"Falhou ao validar 'responseBody._id'\");\r",
+									"    };\r",
+									"});\r",
+									"\r",
+									"pm.globals.unset(\"id\");\r",
+									"pm.globals.set(\"id\", responseBody._id);"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"const randomName = pm.variables.replaceIn(\"{{$randomFullName}}\");\r",
+									"const randomEmail = pm.variables.replaceIn(\"{{$randomEmail}}\");\r",
+									"const randomSenha = Math.floor(Math.random() * (99999999 - 10000000 + 1)) + 10000000;\r",
+									"\r",
+									"pm.globals.unset(\"nome\");\r",
+									"pm.globals.set(\"nome\", randomName);\r",
+									"\r",
+									"pm.globals.unset(\"email\");\r",
+									"pm.globals.set(\"email\", randomEmail);\r",
+									"\r",
+									"pm.globals.unset(\"senha\");\r",
+									"pm.globals.set(\"senha\", randomSenha);\r",
+									"\r",
+									"console.log(\"nome\", randomName);\r",
+									"console.log(\"email\", randomEmail);\r",
+									"console.log(\"senha\", randomSenha);"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"nome\": \"{{nome}}\",\r\n    \"email\": \"{{email}}\",\r\n    \"password\": \"{{senha}}\",\r\n    \"administrador\": \"true\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/usuarios",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"usuarios"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Buscar usuário por ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const responseBody = pm.response.json();\r",
+									"\r",
+									"pm.test(\"O código de status é 200\", () => {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Validação de retorno por status code\", () => {\r",
+									"    if (pm.response.code === 400) {\r",
+									"        if (responseBody.id.hasOwnProperty) {\r",
+									"            pm.expect(responseBody.id).to.eql(\"id deve ter exatamente 16 caracteres alfanuméricos\");\r",
+									"        }\r",
+									"\r",
+									"        else {\r",
+									"            pm.expect(responseBody.message).to.eql(\"Usuário não encontrado\")\r",
+									"        };\r",
+									"    };\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Performance - Tempo de resposta é inferior a 500ms\", () => {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(500);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Performance - Tempo de resposta é inferior a 1000ms\", () => {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(1000);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"O corpo da resposta não deve estar vazio\", () => {\r",
+									"    pm.expect(responseBody).to.not.be.empty;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Validar se o Content-type é Json\", () => {\r",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('json');\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Validar parametros da resposta\", () => {\r",
+									"    if (responseBody.hasOwnProperty(\"nome\")) {\r",
+									"        pm.expect(responseBody).to.have.property(\"nome\").to.be.a(\"string\", \"Falhou ao validar 'responseBody.usuarios.nome'\");\r",
+									"        pm.expect(responseBody).to.have.property(\"email\").to.be.a(\"string\", \"Falhou ao validar 'responseBody.usuarios.email'\");\r",
+									"        pm.expect(responseBody).to.have.property(\"password\").to.be.a(\"string\", \"Falhou ao validar 'responseBody.usuarios.password'\");\r",
+									"        pm.expect(responseBody).to.have.property(\"administrador\").to.be.a(\"string\", \"Falhou ao validar 'responseBody.usuarios.administrador'\");\r",
+									"        pm.expect(responseBody).to.have.property(\"_id\").to.be.a(\"string\", \"Falhou ao validar 'responseBody.usuarios._id'\");\r",
+									"    } \r",
+									"    \r",
+									"    else if (responseBody.hasOwnProperty(\"id\")) {\r",
+									"        pm.expect(responseBody).to.have.property(\"id\").to.be.a(\"string\", \"Falhou ao validar 'responseBody.id'\");\r",
+									"    } \r",
+									"    \r",
+									"    else {\r",
+									"        pm.expect(responseBody).to.have.property(\"message\").to.be.a(\"string\", \"Falhou ao validar 'responseBody.message'\");\r",
+									"    };\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/usuarios/{{id}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"usuarios",
+								"{{id}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Editar usuário",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const responseBody = pm.response.json();\r",
+									"const requestBody = pm.request.body.raw;\r",
+									"const requestData = JSON.parse(requestBody);\r",
+									"\r",
+									"pm.test(\"O Body foi enviado corretamente\", () => {\r",
+									"    if (requestBody) {\r",
+									"        pm.expect(requestData).to.have.property(\"nome\", requestData.nome).to.be.a(\"string\", \"Falhou ao validar o nome\");\r",
+									"        pm.expect(requestData).to.have.property(\"email\", requestData.email).to.be.a(\"string\", \"Falhou ao validar o email\");\r",
+									"        pm.expect(requestData).to.have.property(\"password\", requestData.password).to.be.a(\"string\", \"Falhou ao validar a senha\");\r",
+									"        pm.expect(requestData).to.have.property(\"administrador\", requestData.administrador).to.be.a(\"string\", \"Falhou ao validar a administrador\");\r",
+									"    };\r",
+									"});\r",
+									"\r",
+									"pm.test(\"O código de status é 200 ou 201\", () => {\r",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 201]);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Validação de retorno por status code\", () => {\r",
+									"    if (pm.response.code === 200) {\r",
+									"        pm.expect(responseBody.message).to.eql(\"Registro alterado com sucesso\");\r",
+									"    }\r",
+									"\r",
+									"    else if (pm.response.code === 201) {\r",
+									"        pm.expect(responseBody.message).to.eql(\"Cadastro realizado com sucesso\");\r",
+									"    }\r",
+									"\r",
+									"    else if (pm.response.code === 400) {\r",
+									"        pm.expect(responseBody.message).to.eql(\"Este email já está sendo usado\");\r",
+									"    }\r",
+									"\r",
+									"    else {\r",
+									"        pm.expect.fail(`Status inesperado: ${pm.response.code}`);\r",
+									"    };\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Performance - Tempo de resposta é inferior a 500ms\", () => {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(500);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Performance - Tempo de resposta é inferior a 1000ms\", () => {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(1000);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"O corpo da resposta não deve estar vazio\", () => {\r",
+									"    pm.expect(responseBody).to.not.be.empty;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Validar se o Content-type é Json\", () => {\r",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('json');\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Validar parametros da resposta\", () => {\r",
+									"    pm.expect(responseBody).to.have.property(\"message\").to.be.a(\"string\", \"Falhou ao validar 'responseBody.message'\");\r",
+									"\r",
+									"    if (responseBody._id) {\r",
+									"        pm.expect(responseBody).to.have.property(\"_id\").to.be.a(\"string\", \"Falhou ao validar 'responseBody._id'\");\r",
+									"    };\r",
+									"});\r",
+									"\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"nome\": \"adghklçjklçaa\",\r\n    \"email\": \"klçgklj@gdfsfklg.com\",\r\n    \"password\": \"zzzzfdghch\",\r\n    \"administrador\": \"false\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/usuarios/{{id}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"usuarios",
+								"{{id}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Deletar usuário",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const responseBody = pm.response.json();\r",
+									"\r",
+									"pm.test(\"O código de status é 200\", () => {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Validação de retorno por status code\", () => {\r",
+									"    if (pm.response.code === 200) {\r",
+									"        pm.expect(responseBody.message).to.be.oneOf([\r",
+									"            \"Registro excluído com sucesso\",\r",
+									"            \"Nenhum registro excluído\"\r",
+									"            ]);\r",
+									"    }\r",
+									"    \r",
+									"    else if (pm.response.code === 400) {\r",
+									"        pm.expect(responseBody.message).to.eql(\"Não é permitido excluir usuário com carrinho cadastrado\");\r",
+									"    }\r",
+									"\r",
+									"    else {\r",
+									"        pm.expect.fail(`Status inesperado: ${pm.response.code}`);\r",
+									"    };\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Performance - Tempo de resposta é inferior a 500ms\", () => {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(500);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Performance - Tempo de resposta é inferior a 1000ms\", () => {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(1000);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"O corpo da resposta não deve estar vazio\", () => {\r",
+									"    pm.expect(responseBody).to.not.be.empty;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Validar se o Content-type é Json\", () => {\r",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('json');\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Validar parametros da resposta\", () => {\r",
+									"    pm.expect(responseBody).to.have.property(\"message\").to.be.a(\"string\", \"Falhou ao validar 'responseBody.message'\");\r",
+									"\r",
+									"    if (responseBody._id) {\r",
+									"        pm.expect(responseBody).to.have.property(\"_id\").to.be.a(\"string\", \"Falhou ao validar 'responseBody._id'\");\r",
+									"    };\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/usuarios/{{id}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"usuarios",
+								"{{id}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Produtos",
+			"item": [
+				{
+					"name": "Listar produtos cadastrados",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const responseBody = pm.response.json();\r",
+									"\r",
+									"pm.test(\"O código de status é 200\", () => {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Performance - Tempo de resposta é inferior a 500ms\", () => {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(500);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Performance - Tempo de resposta é inferior a 1000ms\", () => {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(1000);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"O corpo da resposta não deve estar vazio\", () => {\r",
+									"    pm.expect(responseBody).to.not.be.empty;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Validar se o Content-type é Json\", () => {\r",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('json');\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Validar parametros da resposta\", () => {\r",
+									"    pm.expect(responseBody).to.have.property(\"quantidade\").to.be.a(\"number\", \"Falhou ao validar 'responseBody.quantidade'\");\r",
+									"\r",
+									"    if (responseBody.produtos.length > 0) {\r",
+									"        pm.expect(responseBody).to.have.property(\"produtos\").to.be.an(\"array\", \"Falhou ao validar 'responseBody.produtos\");\r",
+									"\r",
+									"        responseBody.produtos.forEach(produtos => {\r",
+									"            pm.expect(produtos).to.have.property(\"nome\").to.be.a(\"string\", \"Falhou ao validar 'responseBody.produtos.nome'\");\r",
+									"            pm.expect(produtos).to.have.property(\"descricao\").to.be.a(\"string\", \"Falhou ao validar 'responseBody.produtos.descricao'\");\r",
+									"            pm.expect(produtos).to.have.property(\"quantidade\").to.be.an(\"number\", \"Falhou ao validar 'responseBody.produtos.quantidade'\");\r",
+									"            pm.expect(produtos).to.have.property(\"preco\").to.be.an(\"number\", \"Falhou ao validar 'responseBody.produtos.preco'\");\r",
+									"            pm.expect(produtos).to.have.property(\"_id\").to.be.a(\"string\", \"Falhou ao validar 'responseBody.produtos._id'\");\r",
+									"        });\r",
+									"    };\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/produtos",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"produtos"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Cadastrar produto",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const responseBody = pm.response.json();\r",
+									"const requestBody = pm.request.body.raw;\r",
+									"const requestData = JSON.parse(requestBody);\r",
+									"\r",
+									"pm.test(\"O Body foi enviado corretamente\", () => {\r",
+									"    if (requestBody) {\r",
+									"        pm.expect(requestData).to.have.property(\"nome\", requestData.nome).to.be.a(\"string\", \"Falhou ao validar o nome\");\r",
+									"        pm.expect(requestData).to.have.property(\"preco\", requestData.preco).to.be.a(\"number\", \"Falhou ao validar o preco\");\r",
+									"        pm.expect(requestData).to.have.property(\"descricao\", requestData.descricao).to.be.a(\"string\", \"Falhou ao validar a descricao\");\r",
+									"        pm.expect(requestData).to.have.property(\"quantidade\", requestData.quantidade).to.be.a(\"number\", \"Falhou ao validar a quantidade\");\r",
+									"    };\r",
+									"});\r",
+									"\r",
+									"pm.test(\"O código de status é 201\", () => {\r",
+									"    pm.response.to.have.status(201);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Validação de retorno por status code\", () => {\r",
+									"    if (pm.response.code === 201) {\r",
+									"        pm.expect(responseBody.message).to.eql(\"Cadastro realizado com sucesso\");\r",
+									"    }\r",
+									"\r",
+									"    else if (pm.response.code === 400) {\r",
+									"        pm.expect(responseBody.message).to.eql(\"Já existe produto com esse nome\");\r",
+									"    }\r",
+									"\r",
+									"    else if (pm.response.code === 401) {\r",
+									"        pm.expect(responseBody.message).to.eql(\"Token de acesso ausente, inválido, expirado ou usuário do token não existe mais\");\r",
+									"    }\r",
+									"\r",
+									"    else if (pm.response.code === 403) {\r",
+									"        pm.expect(responseBody.message).to.eql(\"Rota exclusiva para administradores\");\r",
+									"    }\r",
+									"\r",
+									"    else {\r",
+									"        pm.expect.fail(`Status inesperado: ${pm.response.code}`);\r",
+									"    };\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Performance - Tempo de resposta é inferior a 500ms\", () => {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(500);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Performance - Tempo de resposta é inferior a 1000ms\", () => {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(1000);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"O corpo da resposta não deve estar vazio\", () => {\r",
+									"    pm.expect(responseBody).to.not.be.empty;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Validar se o Content-type é Json\", () => {\r",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('json');\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Validar parametros da resposta\", () => {\r",
+									"    pm.expect(responseBody).to.have.property(\"message\").to.be.a(\"string\", \"Falhou ao validar 'responseBody.message'\");\r",
+									"\r",
+									"    if (responseBody._id) {\r",
+									"        pm.expect(responseBody).to.have.property(\"_id\").to.be.a(\"string\", \"Falhou ao validar 'responseBody._id\");\r",
+									"    };\r",
+									"});\r",
+									"\r",
+									"pm.globals.unset(\"idProduto\", responseBody._id);\r",
+									"pm.globals.set(\"idProduto\", responseBody._id);"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"const randomName = pm.variables.replaceIn(\"{{$randomFullName}}\");\r",
+									"const randomWord = pm.variables.replaceIn(\"{{$randomWord}}\");\r",
+									"const randomPrice = Math.floor(Math.random() * (999 - 100 + 1)) + 100;\r",
+									"const randomQuantity = Math.floor(Math.random() * (999 - 100 + 1)) + 100;\r",
+									"\r",
+									"pm.globals.unset(\"nome\");\r",
+									"pm.globals.set(\"nome\", randomName);\r",
+									"\r",
+									"pm.globals.unset(\"descricao\");\r",
+									"pm.globals.set(\"descricao\", randomWord);\r",
+									"\r",
+									"pm.globals.unset(\"preco\");\r",
+									"pm.globals.set(\"preco\", randomPrice);\r",
+									"\r",
+									"pm.globals.unset(\"quantidade\");\r",
+									"pm.globals.set(\"quantidade\", randomQuantity);\r",
+									"\r",
+									"console.log(\"nome\", randomName);\r",
+									"console.log(\"descricao\", randomWord);\r",
+									"console.log(\"preco\", randomPrice);\r",
+									"console.log(\"quantidade\", randomQuantity);"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{userToken}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"nome\": \"{{nome}}\",\r\n  \"preco\": {{preco}},\r\n  \"descricao\": \"{{descricao}}\",\r\n  \"quantidade\": {{quantidade}}\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/produtos",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"produtos"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Carrinhos",
+			"item": []
+		}
+	]
+}
